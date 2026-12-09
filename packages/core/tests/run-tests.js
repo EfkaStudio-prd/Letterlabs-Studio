@@ -63,7 +63,7 @@ FONTS.forEach((f, i) => {
 
 console.log("== DXF sign.dxf ==");
 {
-  const p = path.join(__dirname, "../../samples/template-gcode/sign.dxf");
+  const p = path.join(__dirname, "../../../samples/template-gcode/sign.dxf");
   const res = DXF.parseDXF(fs.readFileSync(p, "utf8"));
   ok(res.polys.length === 4, "4 spline loops -> " + res.polys.length + " polys");
   const bb = G.bboxOfPolys(res.polys);
@@ -73,7 +73,7 @@ console.log("== DXF sign.dxf ==");
 
 console.log("== DXF bulge probe ==");
 {
-  const p = path.join(__dirname, "../../samples/golden-capture/probes/bulge_probe.dxf");
+  const p = path.join(__dirname, "../../../samples/golden-capture/probes/bulge_probe.dxf");
   const res = DXF.parseDXF(fs.readFileSync(p, "utf8"));
   const bb = G.bboxOfPolys(res.polys);
   ok(res.polys.length === 1 && near(bb.maxX - bb.minX, 100, 0.5) && near(bb.maxY - bb.minY, 60, 0.5),
@@ -313,7 +313,7 @@ console.log("== color zones + glue compensation (E7/E13 golden semantics) ==");
 
 console.log("== INI parity vs golden E13a template ==");
 {
-  const raw = fs.readFileSync(path.join(__dirname, "../../samples/golden-capture/out/E13a_base.ini"), "utf8");
+  const raw = fs.readFileSync(path.join(__dirname, "../../../samples/golden-capture/out/E13a_base.ini"), "utf8");
   const golden = {}; let cur = null;
   raw.split(/\r?\n/).forEach(l => {
     const m = l.match(/^\[(.+)\]$/);
@@ -363,7 +363,7 @@ console.log("== curve profile offsets (E10_curve golden, preset1) ==");
   ok(near(GC.slopeOffset(P, 3.6), 1.091, 0.01) && near(GC.slopeOffset(P, 0.6), 0, 0.01),
     "slopeOffset uses curve profile when sideType=2");
   const prof = DXF.parseDXF(fs.readFileSync(
-    path.join(__dirname, "../../samples/golden-capture/probes/curve_profile_preset1.dxf"), "utf8"));
+    path.join(__dirname, "../../../samples/golden-capture/probes/curve_profile_preset1.dxf"), "utf8"));
   ok(prof.splines.length === 1 && prof.splines[0].ctrl.length === 32,
     "DXF parser exposes SPLINE control points (" + (prof.splines[0] ? prof.splines[0].ctrl.length : 0) + ")");
 }
