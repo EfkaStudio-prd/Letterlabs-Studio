@@ -1,3 +1,5 @@
+// @ts-nocheck -- port JS->TS tahap 1; typing bertahap berikutnya.
+import LitGeom from "./geometry.js";
 /*
  * dxf.js — minimal DXF (ASCII) -> polygons parser for letter outlines.
  * Supports LINE, LWPOLYLINE (incl. bulge arcs), POLYLINE/VERTEX, ARC,
@@ -9,11 +11,10 @@
  * Output polygon model matches geometry.js:
  *   { polys, bbox, units, warnings }
  */
-(function (global) {
+function createApi(global: any): any {
   "use strict";
 
-  var LitGeom = (typeof module !== "undefined" && module.exports)
-    ? require("./geometry.js") : global.LitGeom;
+  // LitGeom diimpor di atas (ESM).
 
   var INSUNITS_MM = { 1: 25.4, 2: 304.8, 4: 1, 5: 10, 6: 1000, 0: 1 };
 
@@ -418,6 +419,53 @@
     });
     var diag = Math.hypot(bb.maxX - bb.minX, bb.maxY - bb.minY);
     var tol = Math.max(0.05, diag * 0.0005);
+    // Drop guide/frame rectangle pieces (Corel artboard border):
+    // an axis-aligned 4-corner piece covering ~everything and
+    // containing other pieces would otherwise classify every
+    // letter as its hole (CHEST.dxf: +46% contour length).
+    // Presenter parity: LitCAD canvas import ignores such guides.
+    if (pieces.length > 2 && isFinite(bb.minX)) {
+      var totalArea = Math.max(1e-9, (bb.maxX - bb.minX) * (bb.maxY - bb.minY));
+      var kept = [];
+      pieces.forEach(function (pc) {
+        var uniq: any[] = [];
+        pc.pts.forEach(function (p) {
+          var last = uniq[uniq.length - 1];
+          if (!last || last[0] !== p[0] || last[1] !== p[1]) uniq.push(p);
+        });
+        while (uniq.length > 1 && uniq[0][0] === uniq[uniq.length - 1][0] && uniq[0][1] === uniq[uniq.length - 1][1]) uniq.pop();
+        var isGuideRect = false;
+        if (uniq.length <= 4 && uniq.length >= 3) {
+          var mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity;
+          uniq.forEach(function (p) {
+            if (p[0] < mnx) mnx = p[0]; if (p[0] > mxx) mxx = p[0];
+            if (p[1] < mny) mny = p[1]; if (p[1] > mxy) mxy = p[1];
+          });
+          var area = (mxx - mnx) * (mxy - mny);
+          var axisAligned = uniq.every(function (p) {
+            return Math.abs(p[0] - mnx) < 1e-6 || Math.abs(p[0] - mxx) < 1e-6 ||
+                   Math.abs(p[1] - mny) < 1e-6 || Math.abs(p[1] - mxy) < 1e-6;
+          });
+          if (axisAligned && area >= 0.95 * totalArea) {
+            var inside = 0;
+            pieces.forEach(function (o) {
+              if (o === pc || !o.pts.length) return;
+              var cx = 0, cy = 0;
+              o.pts.forEach(function (p) { cx += p[0]; cy += p[1]; });
+              cx /= o.pts.length; cy /= o.pts.length;
+              if (cx > mnx && cx < mxx && cy > mny && cy < mxy) inside++;
+            });
+            isGuideRect = inside >= 2;
+          }
+        }
+        if (isGuideRect) {
+          warnings.push("bingkai persegi panduan diabaikan (guide rectangle)");
+        } else {
+          kept.push(pc);
+        }
+      });
+      if (kept.length && kept.length < pieces.length) pieces = kept;
+    }
     var chained = chainPieces(pieces, tol);
     if (chained.openChains) {
       warnings.push(chained.openChains + " rantai terbuka tidak membentuk loop tertutup (diabaikan)");
@@ -454,6 +502,8 @@
   }
 
   var api = { parseDXF: parseDXF, _bsplinePoint: bsplinePoint };
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
-  global.LitDXF = api;
-})(typeof window !== "undefined" ? window : globalThis);
+  return api;
+}
+const api = createApi(globalThis as any);
+(globalThis as any).LitDXF = api;
+export default api;

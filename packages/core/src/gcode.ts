@@ -1,3 +1,5 @@
+// @ts-nocheck -- port JS->TS tahap 1; typing bertahap berikutnya.
+import G from "./geometry.js";
 /*
  * gcode.js — clean-room LitCAD-dialect toolpath + G-code generator.
  *
@@ -15,11 +17,9 @@
  *
  * Works in browser (window.LitGcode) and Node (module.exports).
  */
-(function (global) {
+function createApi(global: any): any {
   "use strict";
 
-  var G = (typeof module !== "undefined" && module.exports)
-    ? require("./geometry.js") : global.LitGeom;
   if (!G) throw new Error("LitGeom (geometry.js) not loaded");
 
   var E_CONST = 2.4010421189752496;
@@ -1201,6 +1201,8 @@
     fillHatchLoops: fillHatchLoops, surroundLoops: surroundLoops, curveOffsets: curveOffsets,
     cutoutHoles: cutoutHoles, isTopLipLayer: isTopLipLayer
   };
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
-  global.LitGcode = api;
-})(typeof window !== "undefined" ? window : globalThis);
+  return api;
+}
+const api = createApi(globalThis as any);
+(globalThis as any).LitGcode = api;
+export default api;

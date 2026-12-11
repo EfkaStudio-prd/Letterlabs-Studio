@@ -1,3 +1,5 @@
+// @ts-nocheck -- port JS->TS tahap 1; typing bertahap berikutnya.
+import ClipperLib from "../vendor/clipper.cjs";
 /*
  * geometry.js — polygon helpers on top of ClipperLib (vendored).
  * Works in the browser (window.LitGeom) and in Node (module.exports).
@@ -9,15 +11,9 @@
  * convention ClipperLib offsetting expects: negative delta shrinks
  * outers and grows holes (a wall growing into a letter cavity).
  */
-(function (global) {
+function createApi(global: any): any {
   "use strict";
 
-  var ClipperLib;
-  if (typeof module !== "undefined" && module.exports) {
-    ClipperLib = require("../vendor/clipper.js");
-  } else {
-    ClipperLib = global.ClipperLib;
-  }
   if (!ClipperLib) throw new Error("ClipperLib not loaded");
 
   var SCALE = 1000; // Clipper integer units per mm
@@ -360,6 +356,8 @@
     ringInsideRing: ringInsideRing
   };
 
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
-  global.LitGeom = api;
-})(typeof window !== "undefined" ? window : globalThis);
+  return api;
+}
+const api = createApi(globalThis as any);
+(globalThis as any).LitGeom = api;
+export default api;

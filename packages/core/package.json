@@ -1,0 +1,22 @@
+{
+  "name": "@bkk/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/gcode.ts",
+  "module": "./src/gcode.ts",
+  "exports": {
+    ".": "./src/gcode.ts",
+    "./dxf": "./src/dxf.ts",
+    "./geometry": "./src/geometry.ts"
+  },
+  "scripts": {
+    "test": "tsx tests/run-tests.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
