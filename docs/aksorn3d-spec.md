@@ -299,3 +299,11 @@ toggle part: ตัวอักษร 3D · แผ่นหน้า อะค�
 - Template ready-made light boxes + popup per-part (Frame/Body/Back)
 - Node/ukuran file export per format; isi ZIP + README mereka
 - Alur plugin CorelDRAW (parameter handoff persis)
+
+### Handoff plugin (probe 2026-12-11)
+- Endpoint job-transfer: `GET /api/plugin/handoff/<token>` —
+  token yang diuji mengembalikan **404** (sekali pakai / kedaluwarsa);
+  membuka link handoff tetap dalam keadaan logged-out.
+  Handoff = transfer job dari plugin CorelDRAW, bukan sesi login.
+- Login untuk inventaris sesi: browser headed berprofil persisten
+  (lihat docs/PLAN.md tugas deep-dive sesi login).
