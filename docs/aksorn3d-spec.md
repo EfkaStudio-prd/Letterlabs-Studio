@@ -307,3 +307,41 @@ toggle part: ตัวอักษร 3D · แผ่นหน้า อะค�
   Handoff = transfer job dari plugin CorelDRAW, bukan sesi login.
 - Login untuk inventaris sesi: browser headed berprofil persisten
   (lihat docs/PLAN.md tugas deep-dive sesi login).
+
+## Inventaris sesi login (CDP attach profil persisten, 2026-12-11)
+
+Koneksi: Chrome Windows (profil khusus `C:\\Users\\Pongo\\aksorn-profile`,
+remote-debugging 9222) ditempel via Playwright `connectOverCDP` dari
+Node Windows — sesi login akun pemilik aktif (saldo kredit terlihat),
+profil tersimpan lokal untuk sesi berikutnya (tidak masuk repo).
+
+- **Font select (37 opsi):** Kanit, Prompt, Sarabun, Mitr, Chonburi,
+  Charmonman, Chakra Petch, Itim, Srisakdi, Pridi, Bebas Neue, Anton,
+  Noto Sans Lao (+Looped), Noto Serif Lao, Phetsarath,
+  Noto Sans Myanmar, Padauk, Noto Serif Myanmar, Kantumruy Pro,
+  Noto Sans Khmer, Battambang, Koulen, Moul, Be Vietnam Pro ExtraBold,
+  + keluarga custom **Neon 3D** (11 varian bobot + outline, EN-only).
+  Semua kecuali Neon 3D adalah Google Fonts OFL.
+- **Step 2 (Choose style):** daftar 53 style tampil sebagai kartu;
+  label EN di sesi ini (terjemahan mesin UI) — nama TH dari
+  functions.html tetap acuan kanonik.
+- **Step 3 (Customize) contoh style Infinity:** grup parameter
+  CASE+MIRROR PLATE (kedalaman huruf, tebal dinding luar, perluasan tepi,
+  muka mirror akrilik, mirror bawah) · BACK COVER (tipe: plaswood
+  per-bagian / 3D print / lembar plaswood; tebal cover, tebal dinding
+  belakang, tinggi tepi cover, kelonggaran cover) · LED LIGHT CHANNEL
+  (tipe lampu fire-pellet/COB, jumlah strip 1/2 kabel, lebar lakban
+  listrik, jarak dari muka, jarak antar-strip) · RIDGE (overhang bibi
+  atas/bibi api, sudut lereng bibi, permukaan bibi halus) ·
+  Reverse (Mirror) · Restore default / Start over · **Save your own
+  preset (0/60 slot)**.
+- **Step 4 (Export) sesi login:** STL gabungan (khusus ZIP) · STL per-huruf
+  (rekomendasi, ZIP) · Assembly tolerance DXF (mm) · Quotation ·
+  Download all ZIP 40cr · STL only 30 · DXF only (tombol menampilkan 30;
+  /api/config mencantumkan dxf=20 — catat selisih) · Download SVG 20cr ·
+  **Save .a3d (gratis)** — file job untuk dibaca tab 1 di mesin produksi ·
+  LED light summary · Electrical wiring plan · daftar pesan filamen/
+  lampu/lem.
+- **Handoff plugin:** `GET /api/plugin/handoff/<token>` → 404 bila
+  token kedaluwarsa/terpakai; membuka link handoff tidak membawa
+  sesi login (hanya transfer job).
