@@ -142,3 +142,11 @@ main {
   main { grid-template-columns: 1fr; }
   .preview-card { min-height: 420px; }
 }
+.viewport3d { position: absolute; inset: 0; }
+.viewport3d canvas { display: block; }
+.preview-card .dim-card, .preview-toolbar, .part-toggles { position: absolute; }
+.led-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
+.chat-log { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow: auto; }
+.chat-line { background: #fff; border: 1.5px solid var(--pink-soft); border-radius: 12px; padding: 8px 11px; font-size: 13.5px; }
+.chat-row { display: flex; gap: 8px; }
+.chat-row input { flex: 1; border: 1.5px solid var(--pink-soft); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 14px; }

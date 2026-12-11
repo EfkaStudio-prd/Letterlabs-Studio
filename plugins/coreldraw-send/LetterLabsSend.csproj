@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>LetterLabsSend</AssemblyName>
+    <RootNamespace>LetterLabsSend</RootNamespace>
+    <OutputType>Library</OutputType>
+    <UseWindowsForms>false</UseWindowsForms>
+  </PropertyGroup>
+  <Target Name="CopyPayload" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(OutDir)..\Aksorn3DSend\" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Aksorn3DSend\AppUI.xslt" DestinationFolder="$(OutDir)..\Aksorn3DSend\" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Aksorn3DSend\UserUI.xslt" DestinationFolder="$(OutDir)..\Aksorn3DSend\" />
+    <Touch Files="$(OutDir)..\Aksorn3DSend\CorelDRW.addon" />
+  </Target>
+</Project>
