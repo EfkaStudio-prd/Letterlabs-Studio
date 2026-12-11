@@ -2,3 +2,14 @@ node_modules/
 dist/
 .DS_Store
 *.log
+
+# Build artifacts plugin CorelDRAW
+plugins/coreldraw-send/bin/
+plugins/coreldraw-send/obj/
+plugins/coreldraw-send/payload/
+
+# Handoff sementara dari CorelDRAW
+apps/studio/public/handoff/job.dxf
+
+# Tauri
+apps/studio/src-tauri/target/

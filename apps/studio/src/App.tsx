@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import JSZip from "jszip";
@@ -170,7 +170,20 @@ export default function App() {
   const fontCache = useRef<Map<string, any>>(new Map());
   const userFontUrls = useRef<Map<string, string>>(new Map());
 
-  const approxW = Math.round((Math.max(1, text.trim().length) * letterH * 0.62) * 10) / 10;
+  const dxfSize = useMemo(() => {
+    if (!dxfPolys || !dxfPolys.length) return null;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const poly of dxfPolys) {
+      for (const [x, y] of poly.outer) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    }
+    if (!isFinite(minX)) return null;
+    return { w: Math.round((maxX - minX) * 10) / 10, h: Math.round((maxY - minY) * 10) / 10 };
+  }, [dxfPolys]);
+  const approxW = dxfSize ? dxfSize.w : Math.round((Math.max(1, text.trim().length) * letterH * 0.62) * 10) / 10;
+  const approxH = dxfSize ? dxfSize.h : letterH;
 
   // ---------- engine params dari state UI ----------
   const engineParams = () => {
@@ -224,6 +237,40 @@ export default function App() {
     const tick = () => { controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(tick); };
     tick();
     return () => { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); el.innerHTML = ""; };
+  }, []);
+
+  // ---------- handoff dari plugin CorelDRAW (LetterLabs Send) ----------
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("handoff") !== "1" && !query.get("handoffFile")) return;
+    const style = query.get("style");
+    if (style && STYLES.some((s) => s.id === style)) setStyleId(style);
+
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!window.LitDXF) throw new Error("core DXF belum siap");
+        setStatus("Handoff CorelDRAW: mengambil job.dxf…");
+        const res = await fetch("/handoff/job.dxf?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const parsed = DXF().parseDXF(text);
+        if (!parsed.polys || !parsed.polys.length) {
+          throw new Error((parsed.warnings || []).join("; ") || "tidak ada kontur tertutup");
+        }
+        if (cancelled) return;
+        setDxfPolys(parsed.polys as Poly[]);
+        setDxfName("CorelDRAW · job.dxf");
+        setStep(2);
+        setStatus(`Handoff CorelDRAW diterima: ${parsed.polys.length} kontur, ${Math.round(parsed.bbox ? parsed.bbox.maxX - parsed.bbox.minX : 0)} mm. Pilih style lalu lanjut.`);
+      } catch (e: any) {
+        if (!cancelled) {
+          setStatus("Handoff gagal: " + String(e?.message || e) + ". Kirim ulang dari CorelDRAW lewat LetterLabs Send.");
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ---------- bangun geometri preview setiap parameter berubah ----------
@@ -389,7 +436,7 @@ export default function App() {
     x.beginPath(); x.moveTo(bx, by - 12); x.lineTo(bx, by + 12); x.stroke();
     x.beginPath(); x.moveTo(bx + bw, by - 12); x.lineTo(bx + bw, by + 12); x.stroke();
     x.fillText(`W ${approxW} mm`, c.width / 2, by + 48);
-    x.fillText(`H ${letterH} mm   ·   D ${depth} mm   ·   ${preset === "frame25" ? "25 mm / 3 dinding" : "15 mm / 1 dinding"}`, c.width / 2, by + 96);
+    x.fillText(`H ${approxH} mm   ·   D ${depth} mm   ·   ${preset === "frame25" ? "25 mm / 3 dinding" : "15 mm / 1 dinding"}`, c.width / 2, by + 96);
     x.font = "700 30px Prompt, sans-serif"; x.fillStyle = "#8a4060";
     x.fillText("LetterLabs Studio — dimensional preview", c.width / 2, 52);
     const a = document.createElement("a");
@@ -455,7 +502,7 @@ export default function App() {
           <div className="dim-card">
             <b>3D model size</b>
             <div><span className="dot r" />W (X): {approxW} mm</div>
-            <div><span className="dot g" />H (Y): {letterH} mm</div>
+            <div><span className="dot g" />H (Y): {approxH} mm</div>
             <div><span className="dot b" />D (Z): {depth} mm</div>
             {stats && <div className="mini">{stats.layers} lapis · filamen ±{stats.fil} mm · ±{Math.round(stats.secs / 60)} mnt</div>}
           </div>
